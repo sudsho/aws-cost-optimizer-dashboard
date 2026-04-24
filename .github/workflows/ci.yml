@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python:
+    name: Python lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff
+      - name: Lint Lambda code
+        run: ruff check lambda/
+
+  terraform:
+    name: Terraform fmt + validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.6
+      - name: terraform fmt
+        run: terraform fmt -check -recursive terraform/
+      - name: terraform init (no backend)
+        run: terraform -chdir=terraform init -backend=false
+      - name: terraform validate
+        run: terraform -chdir=terraform validate
+
+  package:
+    name: Package Lambdas (smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Package Lambdas
+        run: |
+          chmod +x scripts/package_lambdas.sh
+          ./scripts/package_lambdas.sh
+      - name: Verify zip artifacts
+        run: |
+          for fn in cost_collector cost_analyzer recommendations api; do
+            test -f "lambda/$fn.zip" || (echo "Missing $fn.zip" && exit 1)
+            echo "  $fn.zip: $(stat -c%s lambda/$fn.zip) bytes"
+          done
+
+  # Uncomment after configuring an OIDC IAM role for GitHub Actions
+  #
+  # deploy:
+  #   name: Deploy (main only)
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #   needs: [python, terraform, package]
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     id-token: write
+  #     contents: read
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: aws-actions/configure-aws-credentials@v4
+  #       with:
+  #         role-to-assume: arn:aws:iam::123456789012:role/github-actions-deploy
+  #         aws-region: us-east-1
+  #     - uses: hashicorp/setup-terraform@v3
+  #     - run: ./scripts/package_lambdas.sh
+  #     - run: terraform -chdir=terraform init
+  #     - run: terraform -chdir=terraform apply -auto-approve
