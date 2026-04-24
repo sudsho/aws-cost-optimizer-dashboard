@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Cost Optimizer Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">$</span>
+      <h1>AWS Cost Optimizer</h1>
+    </div>
+    <div class="actions">
+      <select id="period-select" aria-label="Period">
+        <option value="7">Last 7 days</option>
+        <option value="14">Last 14 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="60">Last 60 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+      <button id="refresh-btn" class="btn btn-primary">Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Spend</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub" id="kpi-period">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Daily Average</div>
+        <div class="kpi-value" id="kpi-daily">—</div>
+        <div class="kpi-sub">USD/day</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Services</div>
+        <div class="kpi-value" id="kpi-services">—</div>
+        <div class="kpi-sub">contributing to spend</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Data Points</div>
+        <div class="kpi-value" id="kpi-points">—</div>
+        <div class="kpi-sub">cost line items</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2>Daily Spend Trend</h2>
+        </div>
+        <div class="chart-container">
+          <canvas id="timeseries-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Spend by Service</h2>
+        </div>
+        <div class="chart-container">
+          <canvas id="service-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Services Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Top Services by Spend</h2>
+      </div>
+      <table class="data-table" id="top-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Service</th>
+            <th>Total ($)</th>
+            <th>% of Total</th>
+            <th>Visual</th>
+          </tr>
+        </thead>
+        <tbody id="top-tbody">
+          <tr><td colspan="5" class="loading">Loading…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- AI Recommendations -->
+    <section class="card">
+      <div class="card-header">
+        <h2>
+          <span class="ai-badge">AI</span>
+          GenAI Recommendations
+        </h2>
+        <button id="refresh-recs-btn" class="btn btn-secondary">Generate Fresh Recommendations</button>
+      </div>
+      <div id="ai-summary" class="ai-summary"></div>
+      <div id="recommendations-list" class="recommendations-list">
+        <div class="loading">Loading…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>AWS Cost Optimizer Dashboard · Built with Terraform + Lambda + Bedrock</span>
+    <span id="last-updated"></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
