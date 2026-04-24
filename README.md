@@ -2,7 +2,15 @@
 
 A production-grade serverless platform that monitors AWS spend, identifies optimization opportunities, and generates actionable recommendations using Amazon Bedrock (GenAI). Built with Terraform, Lambda, API Gateway, DynamoDB, and a vanilla JS dashboard.
 
-![Architecture](docs/architecture.svg)
+## 🚀 Live Demo
+
+**Try the interactive Streamlit demo →** _(deploy link will go here once published)_
+
+The Streamlit app showcases all dashboard features (KPIs, charts, anomaly detection, GenAI recommendations) using synthetic cost data — no AWS account or deployment needed.
+
+[See `streamlit_app/`](./streamlit_app/) for the demo source. The full production version (Terraform + Lambda + Bedrock) is documented below.
+
+---
 
 ## Features
 
@@ -113,6 +121,7 @@ terraform apply
 │   ├── recommendations/    # Bedrock-powered insights
 │   └── api/                # REST API for the dashboard
 ├── frontend/               # Static dashboard (S3-hosted)
+├── streamlit_app/          # Interactive Streamlit demo (free hosting)
 ├── scripts/                # Deploy / package / teardown helpers
 ├── docs/                   # Architecture, deployment, API docs
 └── .github/workflows/      # CI: lint, test, package
