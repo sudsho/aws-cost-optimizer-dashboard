@@ -1,0 +1,27 @@
+aws_region         = "us-east-1"
+environment        = "dev"
+project_name       = "aws-cost-opt"
+owner              = "your-name"
+
+# Alerts
+alert_email        = "you@example.com"
+slack_webhook_url  = ""   # optional - paste your Slack incoming webhook URL
+
+# Budget
+monthly_budget_usd       = 500
+anomaly_threshold_zscore = 2.5
+
+# Lambda config
+lambda_runtime         = "python3.11"
+lambda_memory_mb       = 512
+lambda_timeout_seconds = 60
+
+# GenAI
+bedrock_model_id = "anthropic.claude-3-sonnet-20240229-v1:0"
+
+# Schedule (EventBridge cron)
+cost_collection_schedule = "cron(0 6 * * ? *)"  # daily at 6 AM UTC
+
+# Frontend
+enable_cloudfront  = true
+log_retention_days = 14
